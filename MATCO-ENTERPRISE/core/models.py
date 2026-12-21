@@ -107,3 +107,14 @@ class Service(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.category})"
+
+class Partner(models.Model):
+    name = models.CharField(max_length=150)
+    logo = models.ImageField(upload_to="partners/")
+    order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.name

@@ -3,8 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import ContactAmbientBg from "@/components/ContactAmbientBg";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_BASE = "http://127.0.0.1:8000";
 
 function ResnMetricDial({
   label,
@@ -21,7 +20,6 @@ function ResnMetricDial({
   const [inView, setInView] = useState(false);
   const [displayValue, setDisplayValue] = useState<string>("0");
 
-  // Detect when the dial enters the screen to trigger number animation
   useEffect(() => {
     const el = dialRef.current;
     if (!el) return;
@@ -40,7 +38,6 @@ function ResnMetricDial({
     return () => observer.disconnect();
   }, []);
 
-  // Smooth count-up animation for numbers (e.g., 1988, 225+, 9, 8)
   useEffect(() => {
     const raw = String(value);
     const match = raw.match(/^([^\d]*)(\d+)(.*)$/);
@@ -111,7 +108,6 @@ function ResnMetricDial({
         }}
         className="absolute inset-0 w-full h-full transition-transform duration-300 ease-out pointer-events-none"
       >
-        {/* Continuously Auto-Rotating SVG Ring */}
         <svg
           viewBox="0 0 160 160"
           style={{
@@ -156,6 +152,158 @@ function ResnMetricDial({
         </span>
       </div>
     </a>
+  );
+}
+
+interface PartnerItem {
+  id: number;
+  name: string;
+  logo: string | null;
+}
+
+function PartnersSection({ partners }: { partners?: PartnerItem[] }) {
+  const defaultPartners: PartnerItem[] = [
+    { id: 1, name: "Partner 1", logo: null },
+    { id: 2, name: "Partner 2", logo: null },
+    { id: 3, name: "Partner 3", logo: null },
+    { id: 4, name: "Partner 4", logo: null },
+    { id: 5, name: "Partner 5", logo: null },
+    { id: 6, name: "Partner 6", logo: null },
+  ];
+
+  const items = partners && partners.length > 0 ? partners : defaultPartners;
+  const itemsPerView = 3;
+  const slides: PartnerItem[][] = [];
+  for (let i = 0; i < items.length; i += itemsPerView) {
+    slides.push(items.slice(i, i + itemsPerView));
+  }
+  const totalPages = slides.length;
+  const [page, setPage] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (page >= totalPages && totalPages > 0) {
+      setPage(0);
+    }
+  }, [page, totalPages]);
+
+  useEffect(() => {
+    if (totalPages <= 1 || paused) return;
+    const timer = setInterval(() => {
+      setPage((prev) => (prev + 1) % totalPages);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [totalPages, paused]);
+
+  const goPrev = () => setPage((prev) => (prev - 1 + totalPages) % totalPages);
+  const goNext = () => setPage((prev) => (prev + 1) % totalPages);
+
+  return (
+    <section
+      id="partners"
+      className="w-full bg-[#fafafa] py-20 border-t border-slate-200"
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
+              Section 05 / Partners
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight max-w-md mt-2">
+              Partnering with leading global
+              <br />
+              brands.
+            </h2>
+          </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous partner slide"
+                className="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-colors flex items-center justify-center text-lg cursor-pointer"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next partner slide"
+                className="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-colors flex items-center justify-center text-lg cursor-pointer"
+              >
+                ›
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* 3-Column Image Slider */}
+        <div
+          className="mt-12 overflow-hidden"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div
+            className="flex transition-transform duration-500 ease-out"
+            style={{ transform: `translateX(-${page * 100}%)` }}
+          >
+            {slides.map((group, slideIdx) => (
+              <div
+                key={slideIdx}
+                className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-6"
+              >
+                {group.map((partner) => {
+                  const logoSrc = partner.logo
+                    ? partner.logo.startsWith("http")
+                      ? partner.logo
+                      : `${API_BASE}${partner.logo}`
+                    : null;
+
+                  return (
+                    <div
+                      key={partner.id}
+                      className="h-44 sm:h-48 rounded-2xl bg-slate-100/90 border border-slate-200 shadow-xs flex items-center justify-center p-6 hover:shadow-md hover:border-slate-300 transition-all duration-300"
+                    >
+                      {logoSrc ? (
+                        <img
+                          src={logoSrc}
+                          alt={partner.name}
+                          className="max-h-28 max-w-[220px] w-auto object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.28)] transition-transform duration-300 hover:scale-105"
+                        />
+                      ) : (
+                        <span className="text-sm font-bold tracking-wider uppercase text-slate-500">
+                          {partner.name}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Pagination Dots */}
+        {totalPages > 1 && (
+          <div className="mt-10 flex items-center justify-center gap-2.5">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setPage(idx)}
+                aria-label={`Partner slide ${idx + 1}`}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  idx === page
+                    ? "w-7 bg-slate-950"
+                    : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -232,6 +380,7 @@ interface HomepageData {
   sister_concerns: SisterConcernItem[];
   accolades: AccoladeItem[];
   global_presence: GlobalPresenceItem[];
+  partners?: PartnerItem[];
 }
 
 export default function HomePage() {
@@ -240,9 +389,9 @@ export default function HomePage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedAccolade, setSelectedAccolade] = useState<AccoladeItem | null>(null);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Modal & Form State
-  const [modalType, setModalType] = useState<"hire_worker" | "find_work" | null>(null);
+  // Form State
   const [formState, setFormState] = useState({
     full_name: "",
     email: "",
@@ -250,7 +399,6 @@ export default function HomePage() {
     company_or_trade: "",
     message: "",
   });
-  const [cvFile, setCvFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -275,6 +423,14 @@ export default function HomePage() {
   const activeSlides = data?.slides && data.slides.length > 0 ? data.slides : defaultSlides;
 
   useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 60);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
     fetch(`${API_BASE}/api/homepage/`)
       .then((res) => res.json())
       .then((json) => {
@@ -290,28 +446,22 @@ export default function HomePage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % activeSlides.length);
-    }, 3000);
+    }, 3500);
     return () => clearInterval(timer);
   }, [activeSlides.length]);
 
-  const handleInquirySubmit = async (
-    e: React.FormEvent,
-    type: "general" | "hire_worker" | "find_work"
-  ) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setFeedback(null);
 
     const formData = new FormData();
-    formData.append("inquiry_type", type);
+    formData.append("inquiry_type", "general");
     formData.append("full_name", formState.full_name || "Website Visitor");
     formData.append("email", formState.email);
     formData.append("phone", formState.phone);
     formData.append("company_or_trade", formState.company_or_trade);
     formData.append("message", formState.message);
-    if (cvFile && type === "find_work") {
-      formData.append("cv_file", cvFile);
-    }
 
     try {
       const res = await fetch(`${API_BASE}/api/inquiries/`, {
@@ -322,11 +472,9 @@ export default function HomePage() {
       if (res.ok) {
         setFeedback("Thank you! Your submission has been received by MATCO ENTERPRISE.");
         setFormState({ full_name: "", email: "", phone: "", company_or_trade: "", message: "" });
-        setCvFile(null);
         setTimeout(() => {
-          setModalType(null);
           setFeedback(null);
-        }, 2000);
+        }, 3000);
       } else {
         setFeedback("Submission failed. Please check all required fields.");
       }
@@ -350,135 +498,255 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full bg-white text-slate-900 font-sans selection:bg-slate-900 selection:text-white">
-      {/* Sticky Navbar */}
-      <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur border-b border-slate-200">
-        <div className="w-full px-6 md:px-12 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
-              MATCO ENTERPRISE
-            </span>
-            <span className="hidden sm:inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              Est. {metrics?.founded || 1988}
-            </span>
+      {/* Overlay Navbar (BSRM Style: Transparent over Hero, Solid White on Scroll) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
+          scrolled
+            ? "bg-white/95 backdrop-blur-md shadow-sm text-slate-950"
+            : "bg-gradient-to-b from-black/65 via-black/30 to-transparent text-white"
+        }`}
+      >
+        {/* Top Utility Strip (Social Icons + Quick Info) */}
+        <div
+          className={`hidden md:block border-b transition-colors ${
+            scrolled ? "border-slate-200/80" : "border-white/20"
+          }`}
+        >
+          <div className="w-full px-6 md:px-14 h-9 flex items-center justify-between text-xs">
+            {/* Left Social Icons */}
+            <div className="flex items-center gap-4 opacity-90">
+              <a href="#contact" aria-label="Facebook" className="hover:text-amber-400 transition">
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+              <a href="#contact" aria-label="Instagram" className="hover:text-amber-400 transition">
+                <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a href="#contact" aria-label="LinkedIn" className="hover:text-amber-400 transition">
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </a>
+              <a href="#contact" aria-label="YouTube" className="hover:text-amber-400 transition">
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33zM9.75 15.02V8.48L15.5 11.75l-5.75 3.27z" />
+                </svg>
+              </a>
+            </div>
+
+            {/* Right Help / Contact Strip */}
+            <div className="flex items-center gap-5 opacity-90">
+              <span>Est. {metrics?.founded || 1988} · Bangladesh</span>
+              {settings?.contact_email && (
+                <a href="#contact" className="hover:text-amber-400 transition">
+                  Need Help? {settings.contact_email}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Main Navigation Bar */}
+        <div className="w-full px-6 md:px-14 h-20 flex items-center justify-between">
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center gap-3 group">
+            <div
+              className={`flex items-center justify-center rounded-lg transition-all duration-300 ${
+                scrolled
+                  ? "bg-transparent p-0"
+                  : "bg-white/95 px-2 py-1 shadow-md backdrop-blur-sm"
+              }`}
+            >
+              <img
+                src="/logo.png"
+                alt="MATCO Logo"
+                className="h-9 sm:h-11 w-auto object-contain"
+              />
+            </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-            <a href="#about" className="hover:text-slate-950 transition">About</a>
-            <a href="#services" className="hover:text-slate-950 transition">Services</a>
-            <a href="#accolades" className="hover:text-slate-950 transition">Accolades</a>
-            <a href="#divisions" className="hover:text-slate-950 transition">Divisions</a>
-            <a href="#presence" className="hover:text-slate-950 transition">Global Presence</a>
-            <a href="#contact" className="hover:text-slate-950 transition">Contact</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
+          {/* Desktop Links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+            <a
+              href="#about"
+              aria-label="Home"
+              className={`flex items-center gap-1.5 pb-1 border-b-2 transition ${
+                scrolled
+                  ? "border-amber-500 text-slate-950"
+                  : "border-white text-white"
+              }`}
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+              </svg>
+            </a>
+            <a
+              href="#services"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Services
+            </a>
+            <a
+              href="#accolades"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Accolades
+            </a>
+            <a
+              href="#divisions"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Divisions
+            </a>
+            <a
+              href="#presence"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Global Presence
+            </a>
+            <a
+              href="#partners"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Partners
+            </a>
             <a
               href="#contact"
-              className="px-4 sm:px-5 py-2 sm:py-2.5 text-sm font-medium bg-slate-950 text-white rounded-lg hover:bg-slate-800 transition"
+              className={`hover:text-amber-400 transition ${
+                scrolled ? "text-slate-700" : "text-white/95"
+              }`}
+            >
+              Contact Us
+            </a>
+            <a
+              href="#contact"
+              className={`ml-1 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded transition ${
+                scrolled
+                  ? "bg-slate-950 text-white hover:bg-slate-800"
+                  : "bg-white/15 hover:bg-white hover:text-slate-950 text-white border border-white/40 backdrop-blur-sm"
+              }`}
             >
               Enquire
             </a>
+          </nav>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle Menu"
-              className="md:hidden p-2 rounded-lg border border-slate-300 text-slate-900 hover:bg-slate-100 cursor-pointer"
-            >
-              {mobileMenuOpen ? "✕" : "☰"}
-            </button>
-          </div>
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle Menu"
+            className={`md:hidden p-2 rounded border cursor-pointer ${
+              scrolled
+                ? "border-slate-300 text-slate-900"
+                : "border-white/40 text-white bg-black/30"
+            }`}
+          >
+            {mobileMenuOpen ? "✕" : "☰"}
+          </button>
         </div>
 
         {/* Mobile Dropdown Links */}
         {mobileMenuOpen && (
-          <nav className="md:hidden bg-white border-b border-slate-200 px-6 py-4 flex flex-col gap-3 text-sm font-medium text-slate-700">
-            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">About</a>
-            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">Services</a>
-            <a href="#accolades" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">Accolades</a>
-            <a href="#divisions" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">Divisions</a>
-            <a href="#presence" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">Global Presence</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-slate-950">Contact</a>
+          <nav className="md:hidden bg-slate-950/95 backdrop-blur-md text-white border-t border-white/15 px-6 py-4 flex flex-col gap-3 text-sm font-medium">
+            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Home</a>
+            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Services</a>
+            <a href="#accolades" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Accolades</a>
+            <a href="#divisions" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Divisions</a>
+            <a href="#presence" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Global Presence</a>
+            <a href="#partners" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Partners</a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-amber-400">Contact Us</a>
           </nav>
         )}
       </header>
 
-      {/* Hero Section */}
-      <section id="about" className="w-full px-6 md:px-12 pt-3 pb-12">
-        <div className="max-w-5xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 mb-1">
-            Est. {metrics?.founded || 1988} · Bangladesh
-          </p>
-         <h1 className="inline-block text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 leading-[1.08] mb-2 pb-0.5 border-b-[3px] border-amber-500">
-            {settings?.hero_title || "Welcome to Matco Enterprise"}
-          </h1>
-          
-        </div>
-
-        {/* Hero 3-Second Auto Slider (Full Width) */}
-       <div className="mt-4 w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 h-[450px] sm:h-[650px] lg:h-[850px] relative group">
-          {activeSlides.map((slide, index) => (
-            <div
-              key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
-              }`}
-            >
-              <img
-                src={slide.image}
-                alt={slide.title || "MATCO ENTERPRISE"}
-                className="w-full h-full object-cover"
-              />
-              {slide.title && (
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex items-end p-6 sm:p-10">
-                  <p className="text-white text-base sm:text-xl font-semibold tracking-wide">
-                    {slide.title}
+      {/* Full-Screen Edge-to-Edge Hero Slider (BSRM Style) */}
+      <section id="about" className="relative w-full h-[82vh] sm:h-screen bg-slate-950 overflow-hidden">
+        {activeSlides.map((slide, index) => (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
+            }`}
+          >
+            <img
+              src={slide.image}
+              alt={slide.title || "MATCO ENTERPRISE"}
+              className="w-full h-full object-cover"
+            />
+            {/* Bottom Title Overlay */}
+            {slide.title && (
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 flex items-end px-6 md:px-14 pb-10 sm:pb-14">
+                <div className="max-w-3xl">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400 mb-2">
+                    MATCO ENTERPRISE · EST. {metrics?.founded || 1988}
                   </p>
+                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight drop-shadow">
+                    {slide.title}
+                  </h1>
                 </div>
-              )}
-            </div>
-          ))}
-
-          {/* Left / Right Arrows */}
-          <button
-            onClick={() =>
-              setCurrentSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length)
-            }
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 text-white hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
-          >
-            ‹
-          </button>
-          <button
-            onClick={() => setCurrentSlide((prev) => (prev + 1) % activeSlides.length)}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/40 text-white hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
-          >
-            ›
-          </button>
-
-          {/* Bottom Indicator Dots */}
-          <div className="absolute bottom-5 right-6 z-20 flex gap-2">
-            {activeSlides.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentSlide(idx)}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === currentSlide ? "w-6 bg-amber-400" : "w-2 bg-white/60"
-                }`}
-              />
-            ))}
+              </div>
+            )}
           </div>
-        </div>
+        ))}
 
-        {/* Key Metrics Bar — Animated babul.gif Background & Auto-Rotating Dials */}
+        {/* Square Left / Right Navigation Buttons (Like BSRM) */}
+        <button
+          onClick={() =>
+            setCurrentSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length)
+          }
+          aria-label="Previous Slide"
+          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 bg-black/55 hover:bg-black/85 text-white flex items-center justify-center text-lg transition cursor-pointer"
+        >
+          ‹
+        </button>
+        <button
+          onClick={() => setCurrentSlide((prev) => (prev + 1) % activeSlides.length)}
+          aria-label="Next Slide"
+          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 bg-black/55 hover:bg-black/85 text-white flex items-center justify-center text-lg transition cursor-pointer"
+        >
+          ›
+        </button>
+
+        {/* Bottom Indicator Dots */}
+        <div className="absolute bottom-6 right-6 md:right-14 z-20 flex gap-2">
+          {activeSlides.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentSlide(idx)}
+              aria-label={`Slide ${idx + 1}`}
+              className={`h-2 rounded-full transition-all cursor-pointer ${
+                idx === currentSlide ? "w-7 bg-amber-400" : "w-2 bg-white/60"
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Key Metrics Bar — Animated babul.gif Background & Auto-Rotating Dials */}
+      <section className="w-full px-6 md:px-12 py-10 bg-white">
         <div
           style={{
             backgroundImage: "url('/babul.gif')",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
-          className="relative mt-8 w-full rounded-2xl overflow-hidden border border-slate-800 py-7 sm:py-9 px-6 md:px-12 shadow-lg"
+          className="relative w-full rounded-2xl overflow-hidden bg-[#060a12] border border-slate-800 py-7 sm:py-9 px-6 md:px-12 shadow-lg"
         >
-          {/* Subtle Dark Overlay for Crisp Contrast */}
           <div className="absolute inset-0 bg-slate-950/45 pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-6 place-items-center">
@@ -539,7 +807,17 @@ export default function HomePage() {
                       {String(service.order).padStart(2, "0")} / {service.category}
                     </div>
                     <h3 className="text-xl font-bold text-slate-950 mb-2">{service.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{service.description}</p>
+                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
+                      {service.description}
+                    </p>
+                    {service.description.length > 90 && (
+                      <Link
+                        href={`/divisions/${service.sister_concern_slug}`}
+                        className="inline-block mt-1.5 text-xs font-semibold text-amber-600 hover:text-amber-700 hover:underline"
+                      >
+                        Read more →
+                      </Link>
+                    )}
                   </div>
                 </div>
 
@@ -621,43 +899,90 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 03 / Sister Concerns */}
-      <section id="divisions" className="w-full bg-slate-950 text-white py-20">
-        <div className="w-full px-6 md:px-12">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-            Section 03 / Group
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-bold mt-2">Sister Concerns</h2>
-          <p className="text-slate-400 mt-3 max-w-2xl">
-            Here at MATCO ENTERPRISE, we focus on a diverse array of markets focusing on innovation to unlock long-term value and drive economic growth.
-          </p>
+{/* Section 03 / Sister Concerns — Black Glass Shadow Grid */}
+      <section
+        id="divisions"
+        className="relative w-full bg-[#06080f] py-24 border-t border-white/10 overflow-hidden"
+      >
+        {/* Subtle Background Glass Glow */}
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-blue-600/15 blur-[120px] rounded-full" />
 
-          <div className="divide-y divide-slate-800 mt-12 border-t border-b border-slate-800">
-            {data?.sister_concerns.map((div) => (
-              <div
-                key={div.id}
-                className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-900/60 px-4 transition rounded-lg"
-              >
-                <div className="flex items-baseline gap-6">
-                  <span className="font-mono text-sm text-amber-400">
-                    {String(div.order).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <span className="text-xs uppercase tracking-wider text-slate-400 block">
-                      {div.industry}
-                    </span>
-                    <h3 className="text-xl font-semibold text-white">{div.name}</h3>
-                  </div>
-                </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
+          {/* Centered Header */}
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              Sister Concerns
+            </h2>
+            <p className="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed">
+              Here at MATCO ENTERPRISE, we focus on a diverse array of markets focusing on innovation to unlock long-term value and drive economic growth.
+            </p>
+          </div>
 
+          {/* Dynamic Logo Cards Grid — Black Glass Shadow */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-7 mt-14">
+            {data?.sister_concerns.map((div) => {
+              const logoSrc = div.logo
+                ? div.logo.startsWith("http")
+                  ? div.logo
+                  : `${API_BASE}${div.logo}`
+                : null;
+
+              return (
                 <Link
+                  key={div.id}
                   href={`/divisions/${div.slug}`}
-                  className="text-sm font-medium text-amber-400 hover:text-amber-300 transition"
+                  className="group flex flex-col items-center text-center"
                 >
-                  View service line →
+                  {/* Outer Black Glass Card */}
+                  <div className="relative w-full aspect-square bg-white/[0.06] backdrop-blur-xl rounded-xl border border-white/15 group-hover:border-lime-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:shadow-[0_24px_60px_rgba(0,0,0,0.95),0_0_25px_rgba(163,230,53,0.15)] transition-all duration-300 flex items-center justify-center p-3 overflow-hidden">
+                    {/* Inner Soft White Plate so dark MATCO logos stay crisp */}
+                    <div className="w-full h-full bg-white/95 rounded-lg flex items-center justify-center p-4 shadow-inner">
+                      {logoSrc ? (
+                        <img
+                          src={logoSrc}
+                          alt={div.name}
+                          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                          <span className="text-2xl font-extrabold tracking-wider text-[#1e2265]">
+                            MATCO
+                          </span>
+                          <span className="mt-1 px-2.5 py-0.5 bg-slate-100 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+                            {div.industry}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-black/80 backdrop-blur-[3px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-5 text-left">
+                      <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <h3 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                          {div.industry || div.name}
+                        </h3>
+
+                        <div className="w-full h-[2px] bg-lime-400 my-2.5" />
+
+                        <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed line-clamp-3">
+                          {div.short_description ||
+                            `${div.name} is a flagship concern of MATCO ENTERPRISE specializing in ${div.industry}.`}
+                        </p>
+
+                        <span className="inline-block mt-3 text-xs font-bold text-white group-hover:text-lime-300 transition-colors">
+                          Learn More →
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Company Name Below Card */}
+                  <h3 className="mt-3.5 text-sm sm:text-[15px] font-bold text-slate-100 group-hover:text-lime-400 transition-colors leading-snug">
+                    {div.name}
+                  </h3>
                 </Link>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -680,7 +1005,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 05 / Contact */}
+      {/* Section 05 / Partnering with Leading Global Brands */}
+      <PartnersSection partners={data?.partners} />
+
+      {/* Section 06 / Contact */}
       <section
         id="contact"
         className="relative w-full overflow-hidden bg-[#04060b] py-24 border-t border-slate-800"
@@ -689,7 +1017,7 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-3xl mx-auto px-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-            Section 05 / Contact
+            Section 06 / Contact
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold text-white mt-2">Get In Touch</h2>
           <p className="text-slate-300 mt-2">
@@ -697,7 +1025,7 @@ export default function HomePage() {
           </p>
 
           <form
-            onSubmit={(e) => handleInquirySubmit(e, "general")}
+            onSubmit={handleInquirySubmit}
             className="mt-8 space-y-5 bg-slate-950/60 backdrop-blur-xl p-8 rounded-2xl border border-white/15 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]"
           >
             <div>
@@ -736,7 +1064,7 @@ export default function HomePage() {
               />
             </div>
 
-            {feedback && !modalType && (
+            {feedback && (
               <p className="text-sm font-medium text-emerald-300 bg-emerald-950/70 border border-emerald-500/30 p-3 rounded-lg">
                 {feedback}
               </p>
@@ -789,119 +1117,13 @@ export default function HomePage() {
         <div className="w-full px-6 md:px-12 mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between text-xs gap-4">
           <p>© {new Date().getFullYear()} MATCO ENTERPRISE. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href={`${API_BASE}/admin/`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+            <a href="http://127.0.0.1:8000/admin/" target="_blank" className="hover:text-white">
               Admin Portal
             </a>
             <span>Privacy Policy</span>
           </div>
         </div>
       </footer>
-
-      {/* Modal for Hire Workers / Find Work */}
-      {modalType && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 relative shadow-2xl">
-            <button
-              onClick={() => setModalType(null)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-900 text-xl cursor-pointer"
-            >
-              ✕
-            </button>
-
-            <h3 className="text-2xl font-bold text-slate-950">
-              {modalType === "hire_worker" ? "Hire Workers" : "Find Work"}
-            </h3>
-            <p className="text-sm text-slate-600 mt-1">
-              {modalType === "hire_worker"
-                ? "Submit your company's manpower requirements."
-                : "Submit your details and CV for international job opportunities."}
-            </p>
-
-            <form
-              onSubmit={(e) => handleInquirySubmit(e, modalType)}
-              className="mt-6 space-y-4"
-            >
-              <input
-                type="text"
-                required
-                placeholder={modalType === "hire_worker" ? "Contact Person Name" : "Your Full Name"}
-                value={formState.full_name}
-                onChange={(e) => setFormState({ ...formState, full_name: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Email Address"
-                value={formState.email}
-                onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300"
-              />
-              <input
-                type="text"
-                required
-                placeholder="Phone Number (with country code)"
-                value={formState.phone}
-                onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300"
-              />
-              <input
-                type="text"
-                required
-                placeholder={
-                  modalType === "hire_worker"
-                    ? "Company Name & Country"
-                    : "Your Trade / Skill (e.g., Welder, Electrician, Driver)"
-                }
-                value={formState.company_or_trade}
-                onChange={(e) => setFormState({ ...formState, company_or_trade: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300"
-              />
-
-              {modalType === "find_work" && (
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
-                    Upload CV / Resume (PDF or DOC)
-                  </label>
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    onChange={(e) => setCvFile(e.target.files?.[0] || null)}
-                    className="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900"
-                  />
-                </div>
-              )}
-
-              <textarea
-                rows={3}
-                required
-                placeholder={
-                  modalType === "hire_worker"
-                    ? "Number of workers needed, categories, and timeline..."
-                    : "Briefly describe your work experience..."
-                }
-                value={formState.message}
-                onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg border border-slate-300"
-              />
-
-              {feedback && (
-                <p className="text-sm font-medium text-emerald-700 bg-emerald-50 p-3 rounded-lg">
-                  {feedback}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 bg-slate-950 text-white font-medium rounded-lg hover:bg-slate-800 transition cursor-pointer"
-              >
-                {submitting ? "Submitting..." : "Submit Application"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Certificate / Accolade Image Preview Modal */}
       {selectedAccolade && selectedAccolade.certificate_image && (
