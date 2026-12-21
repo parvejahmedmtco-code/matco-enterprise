@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 interface ServiceItem {
   id: number;
@@ -28,7 +28,7 @@ interface DivisionDetail {
   services?: ServiceItem[];
 }
 
-export default function DivisionDetailPage() {
+function DivisionDetailContent() {
   const params = useParams();
   const slug = params?.slug as string;
 
@@ -190,5 +190,19 @@ export default function DivisionDetailPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function DivisionDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-white text-slate-600">
+          Loading details...
+        </div>
+      }
+    >
+      <DivisionDetailContent />
+    </Suspense>
   );
 }

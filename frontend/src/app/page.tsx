@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import ContactAmbientBg from "@/components/ContactAmbientBg";
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 function ResnMetricDial({
   label,
@@ -1117,7 +1117,7 @@ export default function HomePage() {
         <div className="w-full px-6 md:px-12 mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between text-xs gap-4">
           <p>© {new Date().getFullYear()} MATCO ENTERPRISE. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href="http://127.0.0.1:8000/admin/" target="_blank" className="hover:text-white">
+            <a href={`${API_BASE}/admin/`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
               Admin Portal
             </a>
             <span>Privacy Policy</span>
