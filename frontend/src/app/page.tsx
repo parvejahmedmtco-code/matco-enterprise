@@ -729,8 +729,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Key Metrics Bar — Full-Width Animated babul.gif Background & Auto-Rotating Dials */}
-      <section className="w-full mt-3">
+      {/* Key Metrics Bar — About the Group + Full-Width Animated babul.gif Background & Auto-Rotating Dials */}
+      <section className="w-full mt-3 bg-white">
+        {/* About the Group Header */}
+        <div className="max-w-4xl mx-auto px-6 py-14 sm:py-16 text-center">
+          <div className="flex items-center justify-center gap-4 mb-5">
+            <span className="h-[1.5px] w-8 bg-slate-800" />
+            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-600">
+              About The Group
+            </span>
+            <span className="h-[1.5px] w-8 bg-slate-800" />
+          </div>
+
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.18]">
+            MATCO <span className="text-amber-600">Enterprise</span> is one of Bangladesh&apos;s leading diversified conglomerates.
+          </h2>
+
+          <div className="flex items-center justify-center gap-3 my-6">
+            <span className="h-[1px] w-14 bg-slate-300" />
+            <span className="w-2 h-2 rotate-45 bg-slate-800 inline-block" />
+            <span className="h-[1px] w-14 bg-slate-300" />
+          </div>
+
+          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            {settings?.hero_subtitle ||
+              "From global manpower recruitment and infrastructure construction to marine shipping, ship building, aviation, agro-fisheries, and technical training, we deliver excellence worldwide."}
+          </p>
+        </div>
+
         <div
           style={{
             backgroundImage: "url('/babul.gif')",
