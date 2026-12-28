@@ -9,10 +9,12 @@ function ResnMetricDial({
   label,
   value,
   href,
+  icon,
 }: {
   label: string;
   value: string | number;
   href: string;
+  icon: React.ReactNode;
 }) {
   const dialRef = React.useRef<HTMLAnchorElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -99,7 +101,7 @@ function ResnMetricDial({
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center select-none cursor-pointer group"
+      className="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center select-none cursor-pointer group"
     >
       {/* Magnetic Wrapper for Outer Ring */}
       <div
@@ -142,12 +144,15 @@ function ResnMetricDial({
         style={{
           transform: `translate(${offset.x}px, ${offset.y}px) scale(${hovered ? 1.04 : 1})`,
         }}
-        className="w-[122px] h-[122px] sm:w-[134px] sm:h-[134px] rounded-full border border-white/75 group-hover:border-amber-400 bg-slate-950/65 group-hover:bg-slate-900/90 backdrop-blur-md transition-all duration-300 ease-out flex flex-col items-center justify-center text-center px-3 shadow-[0_0_25px_rgba(0,0,0,0.6)]"
+        className="w-[150px] h-[150px] sm:w-[178px] sm:h-[178px] rounded-full border border-white/75 group-hover:border-amber-400 bg-slate-950/65 group-hover:bg-slate-900/90 backdrop-blur-md transition-all duration-300 ease-out flex flex-col items-center justify-center text-center px-4 shadow-[0_0_25px_rgba(0,0,0,0.6)]"
       >
+        <div className="mb-1.5 text-amber-400 group-hover:text-amber-300 transition-colors">
+          {icon}
+        </div>
         <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] text-amber-300 group-hover:text-amber-400 transition-colors leading-tight">
           {label}
         </span>
-        <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1 tabular-nums">
+        <span className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1 tabular-nums">
           {displayValue}
         </span>
       </div>
@@ -166,37 +171,31 @@ function PartnersSection({ partners }: { partners?: PartnerItem[] }) {
     { id: 1, name: "Partner 1", logo: null },
     { id: 2, name: "Partner 2", logo: null },
     { id: 3, name: "Partner 3", logo: null },
-    { id: 4, name: "Partner 4", logo: null },
-    { id: 5, name: "Partner 5", logo: null },
-    { id: 6, name: "Partner 6", logo: null },
   ];
 
   const items = partners && partners.length > 0 ? partners : defaultPartners;
-  const itemsPerView = 3;
-  const slides: PartnerItem[][] = [];
-  for (let i = 0; i < items.length; i += itemsPerView) {
-    slides.push(items.slice(i, i + itemsPerView));
-  }
-  const totalPages = slides.length;
-  const [page, setPage] = useState(0);
+  const totalSlides = items.length;
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (page >= totalPages && totalPages > 0) {
-      setPage(0);
+    if (currentIndex >= totalSlides && totalSlides > 0) {
+      setCurrentIndex(0);
     }
-  }, [page, totalPages]);
+  }, [currentIndex, totalSlides]);
 
+  // প্রতি ৩ সেকেন্ড পরপর ১টি করে স্লাইড পরিবর্তন হবে
   useEffect(() => {
-    if (totalPages <= 1 || paused) return;
+    if (totalSlides <= 1 || paused) return;
     const timer = setInterval(() => {
-      setPage((prev) => (prev + 1) % totalPages);
-    }, 3500);
+      setCurrentIndex((prev) => (prev + 1) % totalSlides);
+    }, 3000);
     return () => clearInterval(timer);
-  }, [totalPages, paused]);
+  }, [totalSlides, paused]);
 
-  const goPrev = () => setPage((prev) => (prev - 1 + totalPages) % totalPages);
-  const goNext = () => setPage((prev) => (prev + 1) % totalPages);
+  const goPrev = () =>
+    setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+  const goNext = () => setCurrentIndex((prev) => (prev + 1) % totalSlides);
 
   return (
     <section
@@ -206,17 +205,11 @@ function PartnersSection({ partners }: { partners?: PartnerItem[] }) {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
-              Section 05 / Partners
-            </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight max-w-md mt-2">
-              Partnering with leading global
-              <br />
-              brands.
+              Partnering with leading global brands.
             </h2>
           </div>
-
-          {totalPages > 1 && (
+          {totalSlides > 1 && (
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -238,63 +231,62 @@ function PartnersSection({ partners }: { partners?: PartnerItem[] }) {
           )}
         </div>
 
-        {/* 3-Column Image Slider */}
+        {/* Single Image Slider (1 per slide, 3 seconds interval) */}
         <div
           className="mt-12 overflow-hidden"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
           <div
-            className="flex transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${page * 100}%)` }}
+            className="flex transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
           >
-            {slides.map((group, slideIdx) => (
-              <div
-                key={slideIdx}
-                className="w-full shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-6"
-              >
-                {group.map((partner) => {
-                  const logoSrc = partner.logo
-                    ? partner.logo.startsWith("http")
-                      ? partner.logo
-                      : `${API_BASE}${partner.logo}`
-                    : null;
+            {items.map((partner) => {
+              const logoSrc = partner.logo
+                ? partner.logo.startsWith("http") ||
+                  partner.logo.startsWith("/partners/")
+                  ? partner.logo
+                  : `${API_BASE}${partner.logo}`
+                : null;
 
-                  return (
-                    <div
-                      key={partner.id}
-                      className="h-44 sm:h-48 rounded-2xl bg-slate-100/90 border border-slate-200 shadow-xs flex items-center justify-center p-6 hover:shadow-md hover:border-slate-300 transition-all duration-300"
-                    >
-                      {logoSrc ? (
-                        <img
-                          src={logoSrc}
-                          alt={partner.name}
-                          className="max-h-28 max-w-[220px] w-auto object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.28)] transition-transform duration-300 hover:scale-105"
-                        />
-                      ) : (
-                        <span className="text-sm font-bold tracking-wider uppercase text-slate-500">
-                          {partner.name}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+              return (
+                <div
+                  key={partner.id}
+                  className="w-full shrink-0 flex items-center justify-center px-2"
+                >
+                  <div className="w-full max-w-xl h-56 sm:h-64 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col items-center justify-center gap-4 p-8 hover:shadow-md hover:border-slate-300 transition-all duration-300">
+                    {logoSrc ? (
+                      <img
+                        src={logoSrc}
+                        alt={partner.name}
+                        className="max-h-32 sm:max-h-36 max-w-[280px] sm:max-w-[340px] w-auto object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.25)] transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <span className="text-xl sm:text-2xl font-bold tracking-wider uppercase text-slate-500">
+                        {partner.name}
+                      </span>
+                    )}
+                    <p className="text-sm sm:text-base font-semibold text-slate-700 tracking-wide">
+                      {partner.name}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         {/* Bottom Pagination Dots */}
-        {totalPages > 1 && (
+        {totalSlides > 1 && (
           <div className="mt-10 flex items-center justify-center gap-2.5">
-            {slides.map((_, idx) => (
+            {items.map((partner, idx) => (
               <button
-                key={idx}
+                key={partner.id}
                 type="button"
-                onClick={() => setPage(idx)}
+                onClick={() => setCurrentIndex(idx)}
                 aria-label={`Partner slide ${idx + 1}`}
-                className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                  idx === page
+                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === currentIndex
                     ? "w-7 bg-slate-950"
                     : "w-2.5 bg-slate-300 hover:bg-slate-400"
                 }`}
@@ -737,15 +729,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Key Metrics Bar — Animated babul.gif Background & Auto-Rotating Dials */}
-      <section className="w-full px-6 md:px-12 py-10 bg-white">
+      {/* Key Metrics Bar — Full-Width Animated babul.gif Background & Auto-Rotating Dials */}
+      <section className="w-full">
         <div
           style={{
             backgroundImage: "url('/babul.gif')",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
-          className="relative w-full rounded-2xl overflow-hidden bg-[#060a12] border border-slate-800 py-7 sm:py-9 px-6 md:px-12 shadow-lg"
+          className="relative w-full rounded-none overflow-hidden bg-[#060a12] border-y border-slate-800 py-10 sm:py-12 px-6 md:px-12 shadow-lg"
         >
           <div className="absolute inset-0 bg-slate-950/45 pointer-events-none" />
 
@@ -754,21 +746,41 @@ export default function HomePage() {
               label="Founded"
               value={metrics?.founded || 1988}
               href="#about"
+              icon={
+                <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              }
             />
             <ResnMetricDial
               label="Employees"
               value={metrics?.employees || "225+"}
               href="#presence"
+              icon={
+                <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              }
             />
             <ResnMetricDial
               label="Sister Concerns"
               value={metrics?.sister_concerns_count || 9}
               href="#divisions"
+              icon={
+                <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              }
             />
             <ResnMetricDial
               label="Services"
               value={metrics?.services_count || 8}
               href="#services"
+              icon={
+                <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              }
             />
           </div>
         </div>
@@ -899,7 +911,7 @@ export default function HomePage() {
         </div>
       </section>
 
-{/* Section 03 / Sister Concerns — Black Glass Shadow Grid */}
+      {/* Section 03 / Sister Concerns — Black Glass Shadow Grid */}
       <section
         id="divisions"
         className="relative w-full bg-[#06080f] py-24 border-t border-white/10 overflow-hidden"
