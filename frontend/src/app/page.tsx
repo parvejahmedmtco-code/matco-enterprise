@@ -757,7 +757,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="relative w-full rounded-none overflow-hidden bg-black/75 backdrop-blur-xl border-y border-white/15 py-10 sm:py-12 px-6 md:px-12 shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
+        <div className="relative w-full rounded-none overflow-hidden bg-gradient-to-b from-black/85 via-black/75 to-black/90 backdrop-blur-xl border-y border-black/30 py-10 sm:py-12 px-6 md:px-12 shadow-[0_18px_45px_rgba(0,0,0,0.55),inset_0_0_60px_rgba(0,0,0,0.6)]">
           <div className="absolute inset-0 bg-slate-950/45 pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-6 place-items-center">
