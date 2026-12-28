@@ -730,7 +730,7 @@ export default function HomePage() {
       </section>
 
       {/* Key Metrics Bar — Full-Width Animated babul.gif Background & Auto-Rotating Dials */}
-      <section className="w-full">
+      <section className="w-full mt-3">
         <div
           style={{
             backgroundImage: "url('/babul.gif')",
