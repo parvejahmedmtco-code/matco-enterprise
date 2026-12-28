@@ -1042,73 +1042,151 @@ export default function HomePage() {
       {/* Section 06 / Contact */}
       <section
         id="contact"
-        className="relative w-full overflow-hidden bg-[#04060b] py-24 border-t border-slate-800"
+        className="relative w-full overflow-hidden bg-[#04060b] py-20 sm:py-24 border-t border-slate-800"
       >
         <ContactAmbientBg />
 
-        <div className="relative z-10 max-w-3xl mx-auto px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-6">
             Section 06 / Contact
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mt-2">Get In Touch</h2>
-          <p className="text-slate-300 mt-2">
-            Got a question? Fill out the form below and we will respond to you as soon as possible.
-          </p>
 
-          <form
-            onSubmit={handleInquirySubmit}
-            className="mt-8 space-y-5 bg-slate-950/60 backdrop-blur-xl p-8 rounded-2xl border border-white/15 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]"
-          >
+          <div className="grid md:grid-cols-2 gap-12 items-start">
+            {/* Left Column: Send Message Us */}
             <div>
-              <label className="block text-sm font-medium text-slate-200 mb-1.5">Your Name</label>
-              <input
-                type="text"
-                required
-                value={formState.full_name}
-                onChange={(e) => setFormState({ ...formState, full_name: e.target.value })}
-                placeholder="Enter your full name"
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/70 transition"
-              />
+              <h2 className="text-3xl font-bold text-rose-500">Send Message Us</h2>
+              <div className="w-16 h-[3px] bg-blue-500 mt-2 mb-7" />
+
+              <form onSubmit={handleInquirySubmit} className="space-y-4">
+                <input
+                  type="text"
+                  required
+                  value={formState.full_name}
+                  onChange={(e) => setFormState({ ...formState, full_name: e.target.value })}
+                  placeholder="Your Name"
+                  className="w-full px-4 py-3 rounded-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+
+                <input
+                  type="email"
+                  required
+                  value={formState.email}
+                  onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                  placeholder="Your Email"
+                  className="w-full px-4 py-3 rounded-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+
+                <input
+                  type="text"
+                  value={formState.company_or_trade}
+                  onChange={(e) => setFormState({ ...formState, company_or_trade: e.target.value })}
+                  placeholder="Subject"
+                  className="w-full px-4 py-3 rounded-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+
+                <textarea
+                  rows={5}
+                  required
+                  value={formState.message}
+                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                  placeholder="Message"
+                  className="w-full px-4 py-3 rounded-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+
+                {feedback && (
+                  <p className="text-sm font-medium text-emerald-300 bg-emerald-950/70 border border-emerald-500/30 p-3 rounded-lg">
+                    {feedback}
+                  </p>
+                )}
+
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-9 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-medium transition cursor-pointer shadow-lg"
+                  >
+                    {submitting ? "Sending..." : "Send Message"}
+                  </button>
+                </div>
+              </form>
             </div>
 
+            {/* Right Column: Get in Touch */}
             <div>
-              <label className="block text-sm font-medium text-slate-200 mb-1.5">Your Email</label>
-              <input
-                type="email"
-                required
-                value={formState.email}
-                onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                placeholder="you@company.com"
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/70 transition"
-              />
-            </div>
+              <h2 className="text-3xl font-bold text-rose-500">Get in Touch</h2>
+              <div className="w-16 h-[3px] bg-blue-500 mt-2 mb-7" />
 
-            <div>
-              <label className="block text-sm font-medium text-slate-200 mb-1.5">Your Message</label>
-              <textarea
-                rows={4}
-                required
-                value={formState.message}
-                onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                placeholder="How can MATCO ENTERPRISE assist you?"
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/70 transition"
-              />
-            </div>
-
-            {feedback && (
-              <p className="text-sm font-medium text-emerald-300 bg-emerald-950/70 border border-emerald-500/30 p-3 rounded-lg">
-                {feedback}
+              <p className="text-slate-200 text-base leading-relaxed">
+                Sincerely thank you for wanting to contact MATCO ENTERPRISE and giving your valuable time.
               </p>
-            )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3.5 bg-white text-slate-950 font-semibold rounded-lg hover:bg-slate-200 transition cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.2)]"
-            >
-              {submitting ? "Sending..." : "Send message"}
-            </button>
-          </form>
+              <ul className="mt-7 space-y-4 text-sm sm:text-base text-slate-200">
+                <li className="flex items-start gap-3.5">
+                  <svg className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>{settings?.office_address || "Dhaka, Bangladesh"}</span>
+                </li>
+
+                <li className="flex items-center gap-3.5">
+                  <svg className="w-5 h-5 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  <span>{settings?.contact_phone || "+880 2-0000000"}</span>
+                </li>
+
+                <li className="flex items-center gap-3.5">
+                  <svg className="w-5 h-5 text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span>{settings?.contact_email || "info@matcoenterprise.com"}</span>
+                </li>
+              </ul>
+
+              {/* Social Icons */}
+              <div className="mt-8 flex items-center gap-4">
+                <a
+                  href="#contact"
+                  aria-label="Facebook"
+                  className="w-11 h-11 rounded-full border-2 border-emerald-500 text-rose-500 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.5l.5-3H13V9.5c0-.28.22-.5.5-.5z" />
+                  </svg>
+                </a>
+                <a
+                  href="#contact"
+                  aria-label="Instagram"
+                  className="w-11 h-11 rounded-full border-2 border-emerald-500 text-rose-500 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+                <a
+                  href="#contact"
+                  aria-label="Twitter"
+                  className="w-11 h-11 rounded-full border-2 border-emerald-500 text-rose-500 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M22 5.92a8.24 8.24 0 01-2.36.65 4.12 4.12 0 001.81-2.27 8.2 8.2 0 01-2.6 1 4.1 4.1 0 00-7 3.74A11.65 11.65 0 013.39 4.7a4.1 4.1 0 001.27 5.47 4.07 4.07 0 01-1.86-.51v.05a4.1 4.1 0 003.29 4.02 4.1 4.1 0 01-1.85.07 4.1 4.1 0 003.83 2.85A8.23 8.23 0 012 18.41a11.62 11.62 0 006.29 1.84c7.55 0 11.68-6.25 11.68-11.67 0-.18 0-.35-.01-.53A8.35 8.35 0 0022 5.92z" />
+                  </svg>
+                </a>
+                <a
+                  href="#contact"
+                  aria-label="LinkedIn"
+                  className="w-11 h-11 rounded-full border-2 border-emerald-500 text-rose-500 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.36 8.22 13.48 9.21 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
